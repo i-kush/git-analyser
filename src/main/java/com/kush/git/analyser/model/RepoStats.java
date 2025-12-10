@@ -16,4 +16,5 @@ public record RepoStats(
         String contributorTop5,
         String languageTop1,
         String languageTop2
-) {}
+) {
+}

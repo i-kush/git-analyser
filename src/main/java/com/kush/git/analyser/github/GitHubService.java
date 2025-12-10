@@ -5,7 +5,6 @@ import com.kush.git.analyser.model.OrgRepo;
 import com.kush.git.analyser.model.RepoStats;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -18,6 +17,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -48,17 +49,17 @@ public class GitHubService {
                         Map<String, Integer> contrib = client.countContributors(owner, name, since, until);
                         // top 5 contributors by commits as separate fields
                         List<String> topContribList = contrib.entrySet().stream()
-                                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                                .limit(5)
-                                .map(e -> e.getKey() + ":" + e.getValue())
-                                .collect(Collectors.toList());
+                                                             .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                                                             .limit(5)
+                                                             .map(e -> e.getKey() + ":" + e.getValue())
+                                                             .collect(Collectors.toList());
 
                         Map<String, Long> langs = client.getLanguages(owner, name);
                         List<String> topLangsList = langs.entrySet().stream()
-                                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                                .limit(2)
-                                .map(Map.Entry::getKey)
-                                .collect(Collectors.toList());
+                                                         .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                                                         .limit(2)
+                                                         .map(Map.Entry::getKey)
+                                                         .collect(Collectors.toList());
 
                         var prs = client.countPrs(owner, name, since);
 

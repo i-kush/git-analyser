@@ -9,4 +9,5 @@ public record OrgRepo(
         @JsonProperty("full_name") String fullName,
         @JsonProperty("html_url") String htmlUrl,
         RepoOwner owner
-) {}
+) {
+}

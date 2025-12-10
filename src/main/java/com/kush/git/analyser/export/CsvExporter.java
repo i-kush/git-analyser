@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 public class CsvExporter {
 
     private static final String[] HEADERS = new String[]{
-            "repo_full_name",
             "repo_html_url",
             "commits_last_90d",
             "last_commit_date",
@@ -32,14 +31,13 @@ public class CsvExporter {
             "language_top2"
     };
 
-    public String export(List<RepoStats> stats, String outPath) {
+    public String export(List<RepoStats> stats, String outPath) throws IOException {
         Path path = Path.of(outPath);
         CSVFormat format = CSVFormat.DEFAULT.builder().setHeader(HEADERS).get();
         try (var writer = new OutputStreamWriter(Files.newOutputStream(path), StandardCharsets.UTF_8);
              var printer = new CSVPrinter(writer, format)) {
             for (RepoStats s : stats) {
                 printer.printRecord(
-                        s.repoFullName(),
                         s.repoHtmlUrl(),
                         s.commitsLast90d(),
                         s.lastCommitDate() == null ? "" : s.lastCommitDate().toString(),
@@ -54,8 +52,6 @@ public class CsvExporter {
                         s.languageTop2()
                 );
             }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
         return path.toAbsolutePath().toString();
     }

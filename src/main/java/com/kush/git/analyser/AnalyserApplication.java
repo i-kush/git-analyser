@@ -25,7 +25,7 @@ public class AnalyserApplication implements CommandLineRunner {
     @Autowired
     private CsvExporter csvExporter;
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(AnalyserApplication.class, args);
     }
 
@@ -40,6 +40,6 @@ public class AnalyserApplication implements CommandLineRunner {
         log.info("Collecting GitHub statistics for org '{}' using {}", org, gitHubConfig.url());
         var stats = gitHubService.collectOrgStats(org);
         var outputPath = csvExporter.export(stats, "result.csv");
-        log.info("CSV exported to {}", (Object) outputPath);
+        log.info("CSV exported to {}", outputPath);
     }
 }

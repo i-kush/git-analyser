@@ -37,6 +37,26 @@ public class GitHubHttpClient {
     private final HttpClient http;
     private final ObjectMapper mapper;
 
+    private static String nextLink(String linkHeader) {
+        if (linkHeader == null) return null;
+        // Format: <url1>; rel="next", <url2>; rel="last" ...
+        for (String part : linkHeader.split(",")) {
+            String[] seg = part.trim().split(";\\s*");
+            if (seg.length >= 2 && seg[1].contains("rel=\"next\"")) {
+                String url = seg[0].trim();
+                if (url.startsWith("<") && url.endsWith(">")) {
+                    return url.substring(1, url.length() - 1);
+                }
+                return url;
+            }
+        }
+        return null;
+    }
+
+    private static String enc(String s) {
+        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
+
     public List<OrgRepo> listOrgRepos(String org) throws JsonProcessingException {
         String url = config.url() + "/orgs/" + enc(org) + "/repos?per_page=100&type=all&sort=full_name";
         List<OrgRepo> all = new ArrayList<>();
@@ -121,12 +141,6 @@ public class GitHubHttpClient {
         return map == null ? Collections.emptyMap() : map;
     }
 
-    public record PrCounts(
-            int opened,
-            int closed
-    ) {
-    }
-
     public PrCounts countPrs(String owner, String repo, Instant since) throws JsonProcessingException {
         int opened = searchIssuesTotal("type:pr repo:" + owner + "/" + repo + " created:>=" + since.toString());
         int closed = searchIssuesTotal("type:pr repo:" + owner + "/" + repo + " closed:>=" + since);
@@ -167,23 +181,9 @@ public class GitHubHttpClient {
         }
     }
 
-    private static String nextLink(String linkHeader) {
-        if (linkHeader == null) return null;
-        // Format: <url1>; rel="next", <url2>; rel="last" ...
-        for (String part : linkHeader.split(",")) {
-            String[] seg = part.trim().split(";\\s*");
-            if (seg.length >= 2 && seg[1].contains("rel=\"next\"")) {
-                String url = seg[0].trim();
-                if (url.startsWith("<") && url.endsWith(">")) {
-                    return url.substring(1, url.length() - 1);
-                }
-                return url;
-            }
-        }
-        return null;
-    }
-
-    private static String enc(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    public record PrCounts(
+            int opened,
+            int closed
+    ) {
     }
 }
