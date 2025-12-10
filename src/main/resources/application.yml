@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: analyser
+github:
+  url: https://api.github.com
+  token: anton-token
+  org: anton-org
