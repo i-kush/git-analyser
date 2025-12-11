@@ -17,19 +17,19 @@ import org.springframework.stereotype.Component;
 public class CsvExporter {
 
     private static final String[] HEADERS = new String[]{
-            "org",
-            "repo_html_url",
-            "commits_last_90d",
-            "last_commit_date",
-            "prs_opened_90d",
-            "prs_closed_90d",
-            "contributor_top1",
-            "contributor_top2",
-            "contributor_top3",
-            "contributor_top4",
-            "contributor_top5",
-            "language_top1",
-            "language_top2"
+            "Org",
+            "Repo URL",
+            "Commits",
+            "Last commit",
+            "Contributor top1",
+            "Contributor top2",
+            "Contributor top3",
+            "Contributor top4",
+            "Contributor top5",
+            "Language top1",
+            "Language top1 bytes",
+            "Language top2",
+            "Language top2 bytes"
     };
 
     public String export(List<RepoStats> stats, String outPath) throws IOException {
@@ -43,15 +43,15 @@ public class CsvExporter {
                         s.repoHtmlUrl(),
                         s.commitsLast90d(),
                         s.lastCommitDate() == null ? "" : s.lastCommitDate().toLocalDate().toString(),
-                        s.prsOpened90d(),
-                        s.prsClosed90d(),
                         s.contributorTop1(),
                         s.contributorTop2(),
                         s.contributorTop3(),
                         s.contributorTop4(),
                         s.contributorTop5(),
                         s.languageTop1(),
-                        s.languageTop2()
+                        s.languageTop1Bytes(),
+                        s.languageTop2(),
+                        s.languageTop2Bytes()
                 );
             }
         }

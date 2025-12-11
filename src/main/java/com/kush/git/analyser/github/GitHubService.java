@@ -52,16 +52,17 @@ public class GitHubService {
                                                              .sorted(java.util.Comparator.comparingInt(GitHubHttpClient.ContributorAgg::count).reversed())
                                                              .limit(5)
                                                              .map(GitHubHttpClient.ContributorAgg::label)
-                                                             .collect(Collectors.toList());
+                                                             .toList();
 
                         Map<String, Long> langs = client.getLanguages(owner, name);
-                        List<String> topLangsList = langs.entrySet().stream()
-                                                         .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                                                         .limit(2)
-                                                         .map(Map.Entry::getKey)
-                                                         .collect(Collectors.toList());
-
-                        var prs = client.countPrs(owner, name, since);
+                        List<Map.Entry<String, Long>> topLangEntries = langs.entrySet().stream()
+                                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                                .limit(2)
+                                .toList();
+                        String lang1 = topLangEntries.size() > 0 ? topLangEntries.get(0).getKey() : "";
+                        String lang2 = topLangEntries.size() > 1 ? topLangEntries.get(1).getKey() : "";
+                        long lang1Bytes = topLangEntries.size() > 0 ? topLangEntries.get(0).getValue() : 0L;
+                        long lang2Bytes = topLangEntries.size() > 1 ? topLangEntries.get(1).getValue() : 0L;
 
                         return new RepoStats(
                                 org,
@@ -69,15 +70,15 @@ public class GitHubService {
                                 repo.htmlUrl(),
                                 commits90,
                                 lastCommit,
-                                prs.opened(),
-                                prs.closed(),
                                 topContribList.size() > 0 ? topContribList.get(0) : "",
                                 topContribList.size() > 1 ? topContribList.get(1) : "",
                                 topContribList.size() > 2 ? topContribList.get(2) : "",
                                 topContribList.size() > 3 ? topContribList.get(3) : "",
                                 topContribList.size() > 4 ? topContribList.get(4) : "",
-                                topLangsList.size() > 0 ? topLangsList.get(0) : "",
-                                topLangsList.size() > 1 ? topLangsList.get(1) : ""
+                                lang1,
+                                lang2,
+                                lang1Bytes,
+                                lang2Bytes
                         );
                     } catch (Exception ex) {
                         log.warn("Failed to collect stats for repo {}: {}", repo.fullName(), ex.getMessage());
