@@ -3,7 +3,11 @@ package com.kush.git.analyser;
 import com.kush.git.analyser.config.GitHubConfig;
 import com.kush.git.analyser.export.CsvExporter;
 import com.kush.git.analyser.github.GitHubService;
+import com.kush.git.analyser.model.RepoStats;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -31,15 +35,19 @@ public class AnalyserApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        String org = gitHubConfig.org();
-        if (org == null || org.isBlank()) {
-            log.error("GitHub org is not set. Provide via application.yml github.org or --org=<org> argument");
+        List<String> orgs = gitHubConfig.orgs();
+        if (orgs.isEmpty()) {
+            log.error("No GitHub orgs configured. Provide via application.yml github.orgs: [org1, org2]");
             return;
         }
 
-        log.info("Collecting GitHub statistics for org '{}' using {}", org, gitHubConfig.url());
-        var stats = gitHubService.collectOrgStats(org);
-        var outputPath = csvExporter.export(stats, "result.csv");
+        log.info("Collecting GitHub statistics for orgs {} using {}", orgs, gitHubConfig.url());
+        List<RepoStats> all = new ArrayList<>();
+        for (String org : orgs) {
+            var stats = gitHubService.collectOrgStats(org);
+            all.addAll(stats);
+        }
+        var outputPath = csvExporter.export(all, "result.csv");
         log.info("CSV exported to {}", outputPath);
     }
 }

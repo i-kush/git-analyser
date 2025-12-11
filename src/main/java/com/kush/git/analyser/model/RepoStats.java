@@ -3,6 +3,7 @@ package com.kush.git.analyser.model;
 import java.time.OffsetDateTime;
 
 public record RepoStats(
+        String org,
         String repoFullName,
         String repoHtmlUrl,
         int commitsLast90d,

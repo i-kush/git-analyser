@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 public class CsvExporter {
 
     private static final String[] HEADERS = new String[]{
+            "org",
             "repo_html_url",
             "commits_last_90d",
             "last_commit_date",
@@ -38,9 +39,10 @@ public class CsvExporter {
              var printer = new CSVPrinter(writer, format)) {
             for (RepoStats s : stats) {
                 printer.printRecord(
+                        s.org(),
                         s.repoHtmlUrl(),
                         s.commitsLast90d(),
-                        s.lastCommitDate() == null ? "" : s.lastCommitDate().toString(),
+                        s.lastCommitDate() == null ? "" : s.lastCommitDate().toLocalDate().toString(),
                         s.prsOpened90d(),
                         s.prsClosed90d(),
                         s.contributorTop1(),

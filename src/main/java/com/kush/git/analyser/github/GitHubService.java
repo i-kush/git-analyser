@@ -46,12 +46,12 @@ public class GitHubService {
                         int commits90 = client.countCommits(owner, name, since, until);
                         OffsetDateTime lastCommit = client.findLastCommitDate(owner, name);
 
-                        Map<String, Integer> contrib = client.countContributors(owner, name, since, until);
-                        // top 5 contributors by commits as separate fields
-                        List<String> topContribList = contrib.entrySet().stream()
-                                                             .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                        Map<String, GitHubHttpClient.ContributorAgg> contrib = client.countContributors(owner, name, since, until);
+                        // top 5 contributors by commits as separate fields (label only, no counts)
+                        List<String> topContribList = contrib.values().stream()
+                                                             .sorted(java.util.Comparator.comparingInt(GitHubHttpClient.ContributorAgg::count).reversed())
                                                              .limit(5)
-                                                             .map(e -> e.getKey() + ":" + e.getValue())
+                                                             .map(GitHubHttpClient.ContributorAgg::label)
                                                              .collect(Collectors.toList());
 
                         Map<String, Long> langs = client.getLanguages(owner, name);
@@ -64,6 +64,7 @@ public class GitHubService {
                         var prs = client.countPrs(owner, name, since);
 
                         return new RepoStats(
+                                org,
                                 repo.fullName(),
                                 repo.htmlUrl(),
                                 commits90,
@@ -100,8 +101,8 @@ public class GitHubService {
             }
         }
 
-        // sort by repo for stable CSV
-        result.sort(Comparator.comparing(RepoStats::repoFullName));
+        // sort by org, then repo for stable CSV
+        result.sort(Comparator.comparing(RepoStats::org).thenComparing(RepoStats::repoFullName));
         return result;
     }
 }

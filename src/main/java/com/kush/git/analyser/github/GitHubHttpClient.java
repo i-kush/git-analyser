@@ -105,28 +105,41 @@ public class GitHubHttpClient {
         return date == null ? null : OffsetDateTime.parse(date);
     }
 
-    public Map<String, Integer> countContributors(String owner, String repo, Instant since, Instant until) throws JsonProcessingException {
+    public Map<String, ContributorAgg> countContributors(String owner, String repo, Instant since, Instant until) throws JsonProcessingException {
         String url = config.url() + "/repos/" + enc(owner) + "/" + enc(repo) + "/commits?per_page=100" +
                 "&since=" + enc(since.toString()) + "&until=" + enc(until.toString());
-        Map<String, Integer> counts = new HashMap<>();
+        Map<String, ContributorAgg> counts = new HashMap<>();
         while (url != null) {
             var resp = get(url);
             var page = mapper.readValue(resp.body(), List.class);
             for (Object item : page) {
                 Map<?, ?> commit = (Map<?, ?>) item;
-                Map<?, ?> author = (Map<?, ?>) commit.get("author");
-                String login = author != null ? Objects.toString(author.get("login"), null) : null;
-                if (login == null) {
-                    Map<?, ?> c = (Map<?, ?>) commit.get("commit");
-                    Map<?, ?> ca = c != null ? (Map<?, ?>) c.get("author") : null;
-                    login = ca != null ? Objects.toString(ca.get("name"), null) : null;
+                Map<?, ?> authorUser = (Map<?, ?>) commit.get("author");
+                String login = authorUser != null ? Objects.toString(authorUser.get("login"), null) : null;
+                Map<?, ?> c = (Map<?, ?>) commit.get("commit");
+                Map<?, ?> ca = c != null ? (Map<?, ?>) c.get("author") : null;
+                String fullName = ca != null ? Objects.toString(ca.get("name"), null) : null;
+
+                // Skip bots (dependabot et al.)
+                String botCheck = (login != null ? login : "") + " " + (fullName != null ? fullName : "");
+                if (botCheck.contains("dependabot") || botCheck.contains("github-actions")) {
+                    continue;
                 }
-                if (login != null) {
-                    if (login.contains("dependabot")) {
-                        continue;
-                    }
-                    counts.merge(login, 1, Integer::sum);
+
+                // Build display label and stable key
+                String label;
+                if (login != null && fullName != null && !fullName.equalsIgnoreCase(login)) {
+                    label = login + " " + fullName;
+                } else if (login != null) {
+                    label = login;
+                } else if (fullName != null) {
+                    label = fullName;
+                } else {
+                    continue;
                 }
+                String key = login != null ? login : label;
+
+                counts.merge(key, new ContributorAgg(label, 1), (oldVal, newVal) -> new ContributorAgg(oldVal.label, oldVal.count + 1));
             }
             url = nextLink(resp.headers().firstValue("Link").orElse(null));
         }
@@ -186,4 +199,6 @@ public class GitHubHttpClient {
             int closed
     ) {
     }
+
+    public record ContributorAgg(String label, int count) {}
 }
